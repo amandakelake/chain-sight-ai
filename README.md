@@ -1,98 +1,74 @@
-<p align="center">
-  <a href="http://nestjs.com/" target="blank"><img src="https://nestjs.com/img/logo-small.svg" width="120" alt="Nest Logo" /></a>
-</p>
+# ChainSight AI Backend
 
-[circleci-image]: https://img.shields.io/circleci/build/github/nestjs/nest/master?token=abc123def456
-[circleci-url]: https://circleci.com/gh/nestjs/nest
+ChainSight AI 面向链上交易者与研究员，提供实时监控、AI 解读与风险预警。本仓库为后端服务，采用 **NestJS 11 + Drizzle ORM + PostgreSQL** 技术栈，可在单体架构基础上逐步演进为模块化微服务。
 
-  <p align="center">A progressive <a href="http://nodejs.org" target="_blank">Node.js</a> framework for building efficient and scalable server-side applications.</p>
-    <p align="center">
-<a href="https://www.npmjs.com/~nestjscore" target="_blank"><img src="https://img.shields.io/npm/v/@nestjs/core.svg" alt="NPM Version" /></a>
-<a href="https://www.npmjs.com/~nestjscore" target="_blank"><img src="https://img.shields.io/npm/l/@nestjs/core.svg" alt="Package License" /></a>
-<a href="https://www.npmjs.com/~nestjscore" target="_blank"><img src="https://img.shields.io/npm/dm/@nestjs/common.svg" alt="NPM Downloads" /></a>
-<a href="https://circleci.com/gh/nestjs/nest" target="_blank"><img src="https://img.shields.io/circleci/build/github/nestjs/nest/master" alt="CircleCI" /></a>
-<a href="https://discord.gg/G7Qnnhy" target="_blank"><img src="https://img.shields.io/badge/discord-online-brightgreen.svg" alt="Discord"/></a>
-<a href="https://opencollective.com/nest#backer" target="_blank"><img src="https://opencollective.com/nest/backers/badge.svg" alt="Backers on Open Collective" /></a>
-<a href="https://opencollective.com/nest#sponsor" target="_blank"><img src="https://opencollective.com/nest/sponsors/badge.svg" alt="Sponsors on Open Collective" /></a>
-  <a href="https://paypal.me/kamilmysliwiec" target="_blank"><img src="https://img.shields.io/badge/Donate-PayPal-ff3f59.svg" alt="Donate us"/></a>
-    <a href="https://opencollective.com/nest#sponsor"  target="_blank"><img src="https://img.shields.io/badge/Support%20us-Open%20Collective-41B883.svg" alt="Support us"></a>
-  <a href="https://twitter.com/nestframework" target="_blank"><img src="https://img.shields.io/twitter/follow/nestframework.svg?style=social&label=Follow" alt="Follow us on Twitter"></a>
-</p>
-  <!--[![Backers on Open Collective](https://opencollective.com/nest/backers/badge.svg)](https://opencollective.com/nest#backer)
-  [![Sponsors on Open Collective](https://opencollective.com/nest/sponsors/badge.svg)](https://opencollective.com/nest#sponsor)-->
+## 技术栈与结构
 
-## Description
+- **框架**：NestJS（依赖 `@nestjs/config` 统一管理环境变量）
+- **ORM**：Drizzle ORM，配合 `drizzle-kit` 进行类型安全迁移
+- **数据库**：PostgreSQL 16，通过 `docker-compose.yml` 本地启动
+- **包管理**：pnpm（Node.js ≥ 18）
 
-[Nest](https://github.com/nestjs/nest) framework TypeScript starter repository.
+主要目录：
 
-## Project setup
+- `docs/PRD.md`：产品阶段目标与功能优先级
+- `src/config`：环境变量及数据库配置（`registerAs` 形式）
+- `src/database`：Drizzle Service、Schema 定义与全局模块
+- `docker-compose.yml`：Postgres 开发容器
+- `.env.example`：环境变量模板
 
-```bash
-$ pnpm install
+## 快速开始
+
+```
+# 1. 基于模板创建环境变量
+cp .env.example .env
+
+# 2. 启动 PostgreSQL（后台运行）
+docker compose up -d postgres
+
+# 3. 安装依赖（首次需联网）
+pnpm install
+
+# 4. 生成并执行迁移
+pnpm run db:generate
+pnpm run db:migrate
+
+# 5. 启动本地服务
+pnpm run start:dev
 ```
 
-## Compile and run the project
+> 若当前开发环境无法访问公网，请在可联网的机器上执行 `pnpm install` 并将 `node_modules` 或 pnpm store 迁移到本地。
 
-```bash
-# development
-$ pnpm run start
+## 常用脚本
 
-# watch mode
-$ pnpm run start:dev
+- `pnpm run db:generate`：根据 `src/database/schema` 生成 SQL 迁移
+- `pnpm run db:migrate`：执行迁移到最新版本
+- `pnpm run db:studio`：开启 Drizzle Studio 调试数据库
+- `pnpm run start:dev`：热重载模式运行 Nest 应用
+- `pnpm run test`：运行单元测试
 
-# production mode
-$ pnpm run start:prod
+## 数据库配置
+
+`.env.example` 已提供默认连接信息：
+
+```
+DB_HOST=localhost
+DB_PORT=5432
+DB_USER=chainsight
+DB_PASSWORD=chainsight
+DB_NAME=chainsight
+DATABASE_URL=postgresql://chainsight:chainsight@localhost:5432/chainsight
 ```
 
-## Run tests
+- `DrizzleService` 使用 `DB_*` 配置初始化 `pg.Pool` 并在全局模块中导出。
+- `drizzle.config.ts` 读取 `DATABASE_URL`（或自动拼接 `DB_*`）以供 CLI 使用。
+- 生产环境如需 SSL，可设置 `DB_SSL=true`，默认 `rejectUnauthorized=false`。
 
-```bash
-# unit tests
-$ pnpm run test
+## 产品路线参考
 
-# e2e tests
-$ pnpm run test:e2e
+- **Phase 1（MVP）**：完成用户认证、订阅管理、通知渠道与基础推送，验证闭环。
+- **Phase 2**：引入 AI 自然语言解读、地址标签、交易意图猜测。
+- **Phase 3**：升级为模式级洞察，包含聪明钱追踪、异常检测、项目热度仪表盘。
+- **Phase 4**：构建对话式 AI Agent、主动机会发现与个性化风险预警。
 
-# test coverage
-$ pnpm run test:cov
-```
-
-## Deployment
-
-When you're ready to deploy your NestJS application to production, there are some key steps you can take to ensure it runs as efficiently as possible. Check out the [deployment documentation](https://docs.nestjs.com/deployment) for more information.
-
-If you are looking for a cloud-based platform to deploy your NestJS application, check out [Mau](https://mau.nestjs.com), our official platform for deploying NestJS applications on AWS. Mau makes deployment straightforward and fast, requiring just a few simple steps:
-
-```bash
-$ pnpm install -g @nestjs/mau
-$ mau deploy
-```
-
-With Mau, you can deploy your application in just a few clicks, allowing you to focus on building features rather than managing infrastructure.
-
-## Resources
-
-Check out a few resources that may come in handy when working with NestJS:
-
-- Visit the [NestJS Documentation](https://docs.nestjs.com) to learn more about the framework.
-- For questions and support, please visit our [Discord channel](https://discord.gg/G7Qnnhy).
-- To dive deeper and get more hands-on experience, check out our official video [courses](https://courses.nestjs.com/).
-- Deploy your application to AWS with the help of [NestJS Mau](https://mau.nestjs.com) in just a few clicks.
-- Visualize your application graph and interact with the NestJS application in real-time using [NestJS Devtools](https://devtools.nestjs.com).
-- Need help with your project (part-time to full-time)? Check out our official [enterprise support](https://enterprise.nestjs.com).
-- To stay in the loop and get updates, follow us on [X](https://x.com/nestframework) and [LinkedIn](https://linkedin.com/company/nestjs).
-- Looking for a job, or have a job to offer? Check out our official [Jobs board](https://jobs.nestjs.com).
-
-## Support
-
-Nest is an MIT-licensed open source project. It can grow thanks to the sponsors and support by the amazing backers. If you'd like to join them, please [read more here](https://docs.nestjs.com/support).
-
-## Stay in touch
-
-- Author - [Kamil Myśliwiec](https://twitter.com/kammysliwiec)
-- Website - [https://nestjs.com](https://nestjs.com/)
-- Twitter - [@nestframework](https://twitter.com/nestframework)
-
-## License
-
-Nest is [MIT licensed](https://github.com/nestjs/nest/blob/master/LICENSE).
+详细功能、验收标准及成功指标可见 `docs/PRD.md`，后续模块实现均需与产品里程碑保持一致。
