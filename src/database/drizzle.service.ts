@@ -2,12 +2,13 @@ import { Inject, Injectable, OnModuleDestroy } from '@nestjs/common';
 import type { ConfigType } from '@nestjs/config';
 import { Pool, PoolConfig } from 'pg';
 import { drizzle, NodePgDatabase } from 'drizzle-orm/node-postgres';
+import * as schema from './schema';
 import databaseConfig from '../config/database.config';
 
 @Injectable()
 export class DrizzleService implements OnModuleDestroy {
   private readonly pool: Pool;
-  private readonly db: NodePgDatabase;
+  private readonly db: NodePgDatabase<typeof schema>;
 
   constructor(
     @Inject(databaseConfig.KEY)
@@ -26,10 +27,10 @@ export class DrizzleService implements OnModuleDestroy {
     }
 
     this.pool = new Pool(poolConfig);
-    this.db = drizzle(this.pool);
+    this.db = drizzle(this.pool, { schema });
   }
 
-  getClient(): NodePgDatabase {
+  getClient(): NodePgDatabase<typeof schema> {
     return this.db;
   }
 

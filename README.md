@@ -71,6 +71,24 @@ DATABASE_URL=postgresql://chainsight:chainsight@localhost:5432/chainsight
 - 受保护路由示例：`GET /auth/me`，需要 `Authorization: Bearer <JWT>`，控制器可通过 `@AuthUser()` 装饰器读取 `sub`、`sid`、`email` 等声明。
 - 若需与前端联调，可在 Clerk 仪表盘创建新的 API Keys，并将前端的 `publishableKey` 与后端的 `secretKey` 对应填写。
 
+## 用户登录 CRUD 接口
+
+依赖 Clerk 鉴权，前端需在请求头附带 `Authorization: Bearer <session_token>`，可调用以下 REST 接口：
+
+- `POST /users`：首次登录或同步 Clerk 资料，Body 中可带 `displayName`、`avatarUrl`；后端会写入/更新 `users` 表并记录最后登录时间。
+- `GET /users/me`：返回当前用户在 `users` 表中的信息，包含 `clerkUserId`、`email`、`displayName` 等字段。
+- `PATCH /users/me`：更新昵称、头像等个性化信息。
+- `DELETE /users/me`：删除后端存储的用户资料（不影响 Clerk 账户），可用于 GDPR 删除流程。
+
+示例命令：
+
+```
+curl http://localhost:3000/users/me \
+  -H "Authorization: Bearer <SESSION_TOKEN>"
+```
+
+所有接口均使用 Drizzle ORM 访问 PostgreSQL 中的 `users` 表，可在需要时扩展字段或添加后台管理路由。
+
 ## 产品路线参考
 
 - **Phase 1（MVP）**：完成用户认证、订阅管理、通知渠道与基础推送，验证闭环。
