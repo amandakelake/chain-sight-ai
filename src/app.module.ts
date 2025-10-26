@@ -2,6 +2,7 @@ import { Module } from '@nestjs/common';
 import { ConfigModule } from '@nestjs/config';
 import { AppController } from './app.controller';
 import { AppService } from './app.service';
+import { ClerkModule } from './auth/clerk.module';
 import { DatabaseModule } from './database/database.module';
 
 @Module({
@@ -12,6 +13,7 @@ import { DatabaseModule } from './database/database.module';
       cache: true,
     }),
     DatabaseModule,
+    ClerkModule,
   ],
   controllers: [AppController],
   providers: [AppService],

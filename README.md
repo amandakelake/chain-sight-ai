@@ -64,6 +64,13 @@ DATABASE_URL=postgresql://chainsight:chainsight@localhost:5432/chainsight
 - `drizzle.config.ts` 读取 `DATABASE_URL`（或自动拼接 `DB_*`）以供 CLI 使用。
 - 生产环境如需 SSL，可设置 `DB_SSL=true`，默认 `rejectUnauthorized=false`。
 
+## Clerk 用户认证
+
+- 在 `.env` 中配置 `CLERK_PUBLISHABLE_KEY`、`CLERK_SECRET_KEY`、`CLERK_JWT_ISSUER` 以及可选的 `CLERK_AUTHORIZED_PARTIES`（逗号分隔）。
+- `ClerkModule` 基于 `@clerk/backend` 的 `verifyToken` 对 Bearer Token 做服务端验证，并通过 `ClerkAuthGuard` 注入到 `request.auth`。
+- 受保护路由示例：`GET /auth/me`，需要 `Authorization: Bearer <JWT>`，控制器可通过 `@AuthUser()` 装饰器读取 `sub`、`sid`、`email` 等声明。
+- 若需与前端联调，可在 Clerk 仪表盘创建新的 API Keys，并将前端的 `publishableKey` 与后端的 `secretKey` 对应填写。
+
 ## 产品路线参考
 
 - **Phase 1（MVP）**：完成用户认证、订阅管理、通知渠道与基础推送，验证闭环。
